@@ -155,7 +155,7 @@ const Partners = () => {
                     </div>
                 ) : (
                     // АВТОКАРУСЕЛЬ (бесконечная прокрутка), без fade-in
-                    <div className="relative overflow-hidden">
+                    <div className="relative overflow-hidden py-4">
                         {/* «шторки» по краям для красивого исчезновения */}
                         <div
                             className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-background to-transparent z-10" />
@@ -164,7 +164,7 @@ const Partners = () => {
 
                         {/* Трек с дублированными элементами (x2) для бесшовной прокрутки */}
                         <div
-                            className="flex gap-6"
+                            className="flex gap-6 group"
                             style={{ willChange: "transform" }}
                         >
                             <div
@@ -172,6 +172,12 @@ const Partners = () => {
                                 style={{
                                     animation: "partners-scroll 30s linear infinite",
                                     width: "max-content",
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.animationPlayState = 'paused';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.animationPlayState = 'running';
                                 }}
                             >
                                 {[...partners, ...partners].map((partner, index) => {

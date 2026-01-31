@@ -1,13 +1,11 @@
 // src/pages/TeamPage.tsx
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import {Card, CardContent} from "@/components/ui/card";
-import {Button} from "@/components/ui/button";
-import {Linkedin, Mail} from "lucide-react";
-import {useTeam} from "@/api/hooks";
-import {useLang} from "@/api/useLang";
-import {asArray} from "@/api/asArray";
-import {useLanguage} from "@/contexts/LanguageContext";
+import { Card, CardContent } from "@/components/ui/card";
+import { useTeam } from "@/api/hooks";
+import { useLang } from "@/api/useLang";
+import { asArray } from "@/api/asArray";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const gradients = [
     "from-blue-500 to-purple-500",
@@ -28,21 +26,21 @@ function getInitials(name?: string) {
 }
 
 const TeamPage = () => {
-    const {t} = useLanguage();
+    const { t } = useLanguage();
     const lang = useLang();
-    const {data, isLoading, error} = useTeam(lang);
+    const { data, isLoading, error } = useTeam(lang);
     const team = asArray<any>(data);
 
     return (
         <div className="min-h-screen">
-            <Navbar/>
+            <Navbar />
 
             <section className="pt-32 pb-16 bg-gradient-hero">
                 <div className="container mx-auto px-4">
                     <div className="max-w-3xl mx-auto text-center animate-fade-in-up">
                         <h1 className="text-5xl md:text-6xl font-bold mb-6">
                             {t.team.title.split(' ')[0]} <span
-                            className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">{t.team.title.split(' ')[1]} </span>
+                                className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">{t.team.title.split(' ')[1]} </span>
                         </h1>
                         <p className="text-xl text-muted-foreground">
                             {t.team.subtitle}
@@ -66,52 +64,35 @@ const TeamPage = () => {
                             const bio = member?.bio ?? member?.about ?? member?.description ?? "";
                             const initials = member?.initials || getInitials(name);
                             const color = member?.color || gradients[index % gradients.length];
-                            const linkedin = member?.linkedin || member?.links?.linkedin || "";
-                            const email = member?.email || member?.mail || "";
+                            const photo = member?.photo || null;
+                            const hasPhoto = photo && photo.url;
 
                             return (
                                 <Card
                                     key={(name || "member") + index}
                                     className="group hover:shadow-elegant transition-smooth border-border/50 bg-card/50 backdrop-blur-sm animate-fade-in-up overflow-hidden"
-                                    style={{animationDelay: `${index * 0.1}s`, opacity: 0}}
+                                    style={{ animationDelay: `${index * 0.1}s`, opacity: 0 }}
                                 >
                                     <CardContent className="p-8 text-center">
-                                        <div
-                                            className={`w-32 h-32 rounded-full bg-gradient-to-br ${color} mx-auto mb-6 flex items-center justify-center text-white text-3xl font-bold shadow-glow group-hover:scale-110 transition-smooth`}
-                                        >
-                                            {initials}
-                                        </div>
+                                        {hasPhoto ? (
+                                            <div className="w-40 h-40 rounded-full mx-auto mb-6 overflow-hidden shadow-glow group-hover:scale-110 transition-smooth">
+                                                <img
+                                                    src={photo.url}
+                                                    alt={name}
+                                                    className="w-full h-full object-cover"
+                                                    loading="lazy"
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div
+                                                className={`w-40 h-40 rounded-full bg-gradient-to-br ${color} mx-auto mb-6 flex items-center justify-center text-white text-4xl font-bold shadow-glow group-hover:scale-110 transition-smooth`}
+                                            >
+                                                {initials}
+                                            </div>
+                                        )}
                                         <h3 className="text-2xl font-bold mb-2">{name}</h3>
                                         {role && <p className="text-primary font-medium mb-3">{role}</p>}
-                                        {bio && <p className="text-muted-foreground mb-6">{bio}</p>}
-
-                                        <div className="flex gap-2 justify-center">
-                                            {linkedin && (
-                                                <Button
-                                                    size="icon"
-                                                    variant="ghost"
-                                                    asChild
-                                                    className="hover:bg-primary hover:text-white transition-smooth"
-                                                >
-                                                    <a href={linkedin} target="_blank" rel="noopener noreferrer"
-                                                       aria-label="LinkedIn">
-                                                        <Linkedin className="w-5 h-5"/>
-                                                    </a>
-                                                </Button>
-                                            )}
-                                            {email && (
-                                                <Button
-                                                    size="icon"
-                                                    variant="ghost"
-                                                    asChild
-                                                    className="hover:bg-primary hover:text-white transition-smooth"
-                                                >
-                                                    <a href={`mailto:${email}`} aria-label="Email">
-                                                        <Mail className="w-5 h-5"/>
-                                                    </a>
-                                                </Button>
-                                            )}
-                                        </div>
+                                        {bio && <p className="text-muted-foreground">{bio}</p>}
                                     </CardContent>
                                 </Card>
                             );
@@ -120,9 +101,10 @@ const TeamPage = () => {
                 </div>
             </section>
 
-            <Footer/>
+            <Footer />
         </div>
     );
 };
 
 export default TeamPage;
+
